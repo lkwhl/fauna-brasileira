@@ -1,0 +1,14 @@
+services:
+  arangodb:
+    image: arangodb:3.11
+    container_name: fauna-arangodb
+    environment:
+      ARANGO_ROOT_PASSWORD: senha123
+    ports:
+      - "8529:8529"
+    volumes:
+      - arangodb_data:/var/lib/arangodb3
+    restart: unless-stopped
+
+volumes:
+  arangodb_data:

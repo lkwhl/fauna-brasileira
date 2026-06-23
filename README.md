@@ -1,36 +1,79 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Fauna Brasileira
 
-## Getting Started
+Trabalho acadêmico para a disciplina de Banco de Dados (FURB). O sistema cataloga animais da fauna brasileira e demonstra, na própria interface, os **três modelos de dados do ArangoDB**: documentos, grafos e busca full-text.
 
-First, run the development server:
+Stack: Next.js (App Router, TypeScript, Tailwind CSS) + ArangoDB 3.11 via `arangojs`, autenticação com NextAuth, grafo visual com `react-force-graph-2d`.
+
+## Pré-requisitos
+
+- Node.js 20+
+- Docker (para rodar o ArangoDB)
+
+## Como rodar
+
+### 1. Subir o banco de dados
+
+```bash
+docker compose up -d
+```
+
+Isso sobe um container `fauna-arangodb` com ArangoDB 3.11 na porta `8529` (usuário `root`, senha `senha123`).
+
+### 2. Instalar as dependências
+
+```bash
+npm install
+```
+
+### 3. Configurar variáveis de ambiente
+
+Crie um arquivo `.env.local` na raiz do projeto:
+
+```
+ARANGO_URL=http://localhost:8529
+ARANGO_DB=fauna_brasileira
+ARANGO_USER=root
+ARANGO_PASSWORD=senha123
+NEXTAUTH_SECRET=fauna-secret-key-2024
+NEXTAUTH_URL=http://localhost:3003
+ADMIN_EMAIL=admin@fauna.br
+ADMIN_PASSWORD=admin123
+```
+
+### 4. Popular o banco
+
+```bash
+npm run seed
+```
+
+Cria o banco `fauna_brasileira`, as coleções de documentos e arestas, o grafo nomeado, os índices, a view de busca full-text (`animais_view`) e insere a taxonomia, os biomas e os 12 animais de exemplo com suas relações. O script é idempotente — pode ser rodado de novo sem duplicar dados.
+
+### 5. Rodar a aplicação
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Acesse **http://localhost:3003**.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Navegando no app
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- **`/`** — Home pública: busca (full-text via ArangoSearch), filtros por bioma/status de conservação e grid de animais.
+- **`/animal/[key]`** — Ficha completa de um animal (ex.: `/animal/onca-pintada`), com características, biomas, curiosidades, ameaças, família taxonômica, cadeia alimentar e animais que compartilham habitat.
+- **`/grafo`** — Explorador visual de grafos: alterna entre visão taxonômica, cadeia alimentar e habitat compartilhado.
+- **`/login`** — Login do admin (use `ADMIN_EMAIL` / `ADMIN_PASSWORD` do `.env.local`).
+- **`/admin`** — Painel protegido para cadastrar, editar e excluir animais.
 
-## Learn More
+Cada seção que consulta o banco exibe um selo indicando qual modelo do ArangoDB está sendo usado (documento, grafo ou busca), além da query AQL executada.
 
-To learn more about Next.js, take a look at the following resources:
+## Scripts
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Comando | Descrição |
+|---|---|
+| `npm run dev` | Sobe o servidor de desenvolvimento na porta 3003 |
+| `npm run build` | Build de produção |
+| `npm run start` | Roda o build de produção |
+| `npm run seed` | Popula/atualiza o banco ArangoDB |
+| `npm run lint` | Roda o ESLint |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Veja também [`relacao.md`](./relacao.md) para o modelo de dados e [`por-que-arangodb.md`](./por-que-arangodb.md) para a justificativa de uso do ArangoDB neste projeto.

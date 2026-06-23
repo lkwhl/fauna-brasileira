@@ -1,26 +1,85 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #142016;
+  --background-elevated: #1a2e1a;
+  --background-card: #1f3621;
+  --foreground: #eef3ea;
+  --foreground-muted: #a8bba5;
+  --border: #2e4a2e;
+  --primary: #5fae5a;
+  --primary-soft: #3f7a3d;
+  --accent: #d9a441;
+
+  --status-lc: #4caf50;
+  --status-nt: #cddc39;
+  --status-vu: #ff9800;
+  --status-en: #f4511e;
+  --status-cr: #c62828;
+  --status-ew: #6a1b9a;
+  --status-ex: #424242;
 }
 
 @theme inline {
   --color-background: var(--background);
+  --color-background-elevated: var(--background-elevated);
+  --color-background-card: var(--background-card);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-foreground-muted: var(--foreground-muted);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-soft: var(--primary-soft);
+  --color-accent: var(--accent);
+  --color-status-lc: var(--status-lc);
+  --color-status-nt: var(--status-nt);
+  --color-status-vu: var(--status-vu);
+  --color-status-en: var(--status-en);
+  --color-status-cr: var(--status-cr);
+  --color-status-ew: var(--status-ew);
+  --color-status-ex: var(--status-ex);
+  --font-sans: var(--font-inter);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--background);
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--primary-soft);
+  border-radius: 999px;
+  border: 2px solid var(--background);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--primary);
+}
+
+* {
+  scrollbar-color: var(--primary-soft) var(--background);
+  scrollbar-width: thin;
+}
+
+@layer components {
+  .campo-input {
+    border-radius: 0.5rem;
+    border: 1px solid var(--border);
+    background: var(--background-card);
+    padding: 0.5rem 0.75rem;
+    color: var(--foreground);
+  }
+
+  .campo-input:focus {
+    outline: none;
+    border-color: var(--primary);
+  }
 }
