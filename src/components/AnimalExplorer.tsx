@@ -2,7 +2,9 @@
 
 import { useEffect, useMemo, useState } from "react";
 import AnimalCard from "./AnimalCard";
+import AqlViewer from "./AqlViewer";
 import ModelBadge from "./ModelBadge";
+import { QUERY_ANIMAIS_BUSCA, QUERY_ANIMAIS_FILTRO } from "@/lib/aql-queries";
 import type { AnimalResumo, StatusConservacao } from "@/types/fauna";
 
 const STATUS_OPCOES: { value: StatusConservacao; label: string }[] = [
@@ -27,6 +29,7 @@ export default function AnimalExplorer({ animaisIniciais, biomas }: AnimalExplor
   const [animais, setAnimais] = useState(animaisIniciais);
   const [carregando, setCarregando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
+  const [aqlAberto, setAqlAberto] = useState(false);
 
   const filtrosAtivos = useMemo(() => busca.trim() !== "" || bioma !== "" || status !== "", [busca, bioma, status]);
   const animaisExibidos = filtrosAtivos ? animais : animaisIniciais;
@@ -76,7 +79,11 @@ export default function AnimalExplorer({ animaisIniciais, biomas }: AnimalExplor
             placeholder="Buscar por nome, espécie ou características..."
             className="w-full rounded-lg border border-border bg-background-card px-4 py-3 text-base text-foreground placeholder:text-foreground-muted focus:border-primary focus:outline-none"
           />
-          <ModelBadge modelo={busca.trim() ? "busca" : "documento"} />
+          <ModelBadge
+            modelo={busca.trim() ? "busca" : "documento"}
+            detalhe={busca.trim() ? `ArangoSearch — "${busca.trim()}"` : undefined}
+            onClick={filtrosAtivos ? () => setAqlAberto((v) => !v) : undefined}
+          />
         </div>
 
         <div className="flex flex-wrap gap-3">
@@ -107,6 +114,13 @@ export default function AnimalExplorer({ animaisIniciais, biomas }: AnimalExplor
           </select>
         </div>
       </div>
+
+      {aqlAberto && filtrosAtivos && (
+        <AqlViewer
+          query={busca.trim() ? QUERY_ANIMAIS_BUSCA : QUERY_ANIMAIS_FILTRO}
+          titulo="Query AQL executada"
+        />
+      )}
 
       {erro && (
         <div className="rounded-lg border border-status-cr/40 bg-status-cr/10 px-4 py-3 text-sm text-foreground">
